@@ -48,3 +48,50 @@ Las seis historias tienen al menos dos criterios cada una y ningún criterio usa
 ```
 
 **Resultado:** el agente propuso las seis historias. Hubo que corregir H1, que trataba sobre crear clases y activar temas en lugar de gestionar actividades; H3 y H6, que usaban supuestos (avatar único por clase y palabras aprendidas) como criterios, y que se movieron a Dudas abiertas; y H5, que se reescribió con los ejemplos exactos del cliente (5 de 5 dan 3 estrellas, 4 de 5 dan 2 y 3 de 5 dan 1). En la revisión de specs/spec.md se eliminó de Dudas abiertas la duda sobre abandonar una actividad, porque el cliente la responde, y se agregó a Fuera de alcance la actividad de escuchar una palabra y tocar el elemento.
+
+## Modelo de datos
+
+**Objetivo:** crear los modelos, app/db.py y el diagrama entidad-relación.
+
+**Herramienta y modelo:** Copilot con el modelo Copilot Fusion.
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador backend con experiencia en FastAPI y SQLModel.
+
+## Objetivo
+Crear el modelo de datos del MVP y la conexión con la base de datos:
+1. En app/modelos/__init__.py, los modelos de tabla Clase, Nino, Actividad, Pregunta e Intento, con los campos del contrato.
+2. En app/db.py, la variable motor, la función crear_tablas() y la dependencia obtener_sesion(), que entrega una sesión por petición.
+3. En app/main.py, un ciclo de vida (lifespan) que llame a crear_tablas() al iniciar la aplicación.
+4. En specs/plan.md, el diagrama entidad-relación en Mermaid, dentro de la sección Modelo de datos.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/plan.md y app/main.py.
+Contrato de datos:
+- Clase: id, nombre, codigo (texto de 6 caracteres, único).
+- Nino: id, alias, avatar, clase_id (clave foránea a Clase).
+- Actividad: id, titulo, descripcion (texto opcional, vacío por defecto), orden (entero).
+- Pregunta: id, enunciado, opciones (lista de textos), respuesta_correcta, actividad_id (clave foránea a Actividad).
+- Intento: id, nino_id, actividad_id, aciertos, total, duracion_segundos, fecha (fecha y hora).
+
+## Restricciones
+- Usa exactamente los nombres de clases y campos del contrato.
+- Guarda opciones en una columna JSON.
+- La URL de la base de datos se lee de la variable de entorno DATABASE_URL, con el valor por defecto sqlite:///./plataforma.db.
+- No agregues dependencias: sqlmodel ya está en requirements.txt.
+- No crees endpoints ni modifiques las pruebas.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Pregunta(enunciado="¿Cómo se dice perro en inglés?", opciones=["dog", "cat", "bird"], respuesta_correcta="dog", actividad_id=1)
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas existentes, ruff check . no reporta errores y el comando python -c "import app.main" termina sin errores. No dejes ningún servidor en ejecución. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** el agente creó las cinco tablas del contrato en app/modelos/__init__.py, con opciones en una columna JSON y codigo único de 6 caracteres; app/db.py con motor, crear_tablas() y obtener_sesion(), que importa los modelos antes de crear las tablas; el ciclo de vida en app/main.py, que conserva los routers y /static; y el diagrama entidad-relación en specs/plan.md. No hubo que corregir nada. Con echo=True se comprobó que CREATE TABLE pregunta tiene la clave primaria, la clave foránea a actividad y la columna opciones de tipo JSON.
