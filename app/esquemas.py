@@ -1,6 +1,11 @@
 """Esquemas de validación y respuesta de la API."""
 
-from pydantic import BaseModel, Field, model_validator
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+AvatarNino = Literal["colibri", "tortuga", "delfin", "jaguar", "buho", "rana"]
+AVATARES_NINO = ("colibri", "tortuga", "delfin", "jaguar", "buho", "rana")
 
 
 class PreguntaEntrada(BaseModel):
@@ -41,3 +46,17 @@ class ActividadRespuesta(BaseModel):
     descripcion: str | None
     orden: int
     preguntas: list[PreguntaRespuesta]
+
+
+class IngresoNino(BaseModel):
+    codigo: str
+    nino_id: int
+    avatar: AvatarNino
+
+
+class NinoRespuesta(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    alias: str
+    avatar: str
