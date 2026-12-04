@@ -28,6 +28,10 @@ Roles: docente y niño. El niño entra con código de clase y avatar, sin correo
 - `app/proyecto.py`: datos del proyecto (APRENDIZ, CURSO, MECANICA, VERSION)
 - `app/rutas/api.py`: endpoints REST (/salud, /api/proyecto)
 - `app/rutas/paginas.py`: páginas HTML (/, /sw.js)
+- `app/rutas/actividades.py`: rutas de /api/actividades, sin lógica de negocio
+- `app/esquemas.py`: esquemas de Pydantic con las validaciones de la API
+- `app/db.py`: motor, crear_tablas() y obtener_sesion()
+- `app/datos_iniciales.py`: carga inicial idempotente del curso
 - `app/servicios/`: regla de negocio (pruebas propias)
 - `app/modelos/`: tablas SQLModel
 - `app/templates/`: Jinja2 HTML
@@ -75,3 +79,8 @@ Se ejecuta en cada push a main y pull request:
 - No hacer commit ni push: los hace el desarrollador.
 
 ## Lecciones aprendidas
+
+- Taller 8: el agente usó supuestos de specs/dudas-encargo.md como criterios de aceptación (H1, H3 y H6). Regla: en specs/spec.md los criterios usan solo las respuestas de specs/respuestas-cliente.md; lo que el cliente no responde va en Dudas abiertas.
+- Taller 8: el agente quiso poner los esquemas de Pydantic dentro del archivo de rutas. Regla: los esquemas van en app/esquemas.py; las rutas solo reciben la petición, llaman al servicio y devuelven la respuesta.
+- Taller 8: el agente propuso preguntas con la respuesta correcta casi siempre en la primera opción. Regla: en el contenido para niños, la posición de la respuesta correcta varía entre preguntas.
+- Las dependencias de FastAPI se declaran con Annotated[Session, Depends(obtener_sesion)], porque Ruff rechaza Depends como valor por defecto (B008).
