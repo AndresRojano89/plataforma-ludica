@@ -1,17 +1,30 @@
 """Páginas HTML de la aplicación."""
 
 from pathlib import Path
+from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import APIRouter, Form, HTTPException, Request, status
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
+from app.esquemas import AVATARES_NINO, AvatarNino
+from app.rutas.dependencias import SesionDep
+from app.servicios import ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
 plantillas = Jinja2Templates(directory=CARPETA_APP / "templates")
 
 router = APIRouter(include_in_schema=False)
+
+
+def _pagina_codigo(request: Request, aviso: str | None = None):
+    return plantillas.TemplateResponse(
+        request,
+        "entrar.html",
+        {"aviso": aviso},
+    )
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -26,6 +39,48 @@ def inicio(request: Request):
             "version": proyecto.VERSION,
         },
     )
+
+
+@router.get("/entrar", response_class=HTMLResponse)
+def pagina_entrada(request: Request, codigo: str | None = None):
+    if codigo:
+        return RedirectResponse(
+            url=f"/entrar/{quote(codigo.strip().upper(), safe='')}",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+    return _pagina_codigo(request)
+
+
+@router.get("/entrar/{codigo}", response_class=HTMLResponse)
+def pagina_seleccion_nino(request: Request, codigo: str, sesion: SesionDep):
+    lista_ninos = ninos.listar_ninos_de_clase(sesion, codigo)
+    if lista_ninos is None:
+        return _pagina_codigo(request, "No encontramos una clase con ese código.")
+
+    return plantillas.TemplateResponse(
+        request,
+        "seleccionar_nino.html",
+        {
+            "codigo": codigo,
+            "ninos": lista_ninos,
+            "avatares": AVATARES_NINO,
+        },
+    )
+
+
+@router.post("/entrar/{codigo}")
+def procesar_entrada_nino(
+    codigo: str,
+    request: Request,
+    sesion: SesionDep,
+    nino_id: Annotated[int, Form()],
+    avatar: Annotated[AvatarNino, Form()],
+):
+    nino = ninos.ingresar_nino(sesion, codigo, nino_id, avatar)
+    if nino is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    request.session["nino_id"] = nino.id
+    return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/sw.js")
