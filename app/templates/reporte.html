@@ -25,6 +25,9 @@
           <th scope="col">Intentos</th>
           <th scope="col">Actividades completadas</th>
           <th scope="col">Tiempo de juego</th>
+          <th scope="col">Mejores estrellas</th>
+          <th scope="col">Total de estrellas</th>
+          <th scope="col">Actividades más repetidas</th>
         </tr>
       </thead>
       <tbody>
@@ -43,10 +46,27 @@
           <td>{{ fila.intentos }}</td>
           <td>{{ fila.actividades_completadas }}</td>
           <td>{{ "%.1f"|format(fila.tiempo_juego_segundos / 60) }} min</td>
+          <td>
+            <ul>
+              {% for actividad in fila.estrellas_por_actividad %}
+              <li>{{ actividad.titulo }}: {{ "★" * actividad.estrellas }}</li>
+              {% else %}
+              <li>—</li>
+              {% endfor %}
+            </ul>
+          </td>
+          <td>Total: {{ fila.total_estrellas }} ★</td>
+          <td>
+            {% if fila.actividades_mas_repetidas %}
+            <strong>Más repetidas:</strong> {{ fila.actividades_mas_repetidas | join(", ") }}
+            {% else %}
+            —
+            {% endif %}
+          </td>
         </tr>
         {% else %}
         <tr>
-          <td colspan="5">No hay niños que coincidan con la búsqueda.</td>
+          <td colspan="8">No hay niños que coincidan con la búsqueda.</td>
         </tr>
         {% endfor %}
       </tbody>
