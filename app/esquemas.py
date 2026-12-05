@@ -63,6 +63,15 @@ class NinoRespuesta(BaseModel):
     avatar: str
 
 
+class IngresoDocente(BaseModel):
+    usuario: str
+    contrasena: str
+
+
+class DocenteRespuesta(BaseModel):
+    usuario: str
+
+
 class PreguntaJuegoRespuesta(BaseModel):
     id: int
     enunciado: str
