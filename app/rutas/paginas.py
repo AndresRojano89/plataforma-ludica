@@ -10,8 +10,9 @@ from fastapi.templating import Jinja2Templates
 
 from app import proyecto
 from app.esquemas import AVATARES_NINO, AvatarNino
+from app.modelos import Nino
 from app.rutas.dependencias import SesionDep
-from app.servicios import ninos
+from app.servicios import juego, ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
 plantillas = Jinja2Templates(directory=CARPETA_APP / "templates")
@@ -25,6 +26,14 @@ def _pagina_codigo(request: Request, aviso: str | None = None):
         "entrar.html",
         {"aviso": aviso},
     )
+
+
+def _nino_de_pagina(request: Request, sesion: SesionDep) -> Nino | RedirectResponse:
+    nino_id = request.session.get("nino_id")
+    nino = sesion.get(Nino, nino_id) if isinstance(nino_id, int) else None
+    if nino is None:
+        return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+    return nino
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -81,6 +90,44 @@ def procesar_entrada_nino(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     request.session["nino_id"] = nino.id
     return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.get("/juego", response_class=HTMLResponse)
+def pagina_juego(request: Request, sesion: SesionDep):
+    nino = _nino_de_pagina(request, sesion)
+    if isinstance(nino, RedirectResponse):
+        return nino
+    return plantillas.TemplateResponse(
+        request,
+        "juego.html",
+        {"nino": nino, "actividades": juego.listar_actividades(sesion)},
+    )
+
+
+@router.get("/juego/{actividad_id}", response_class=HTMLResponse)
+def pagina_actividad(
+    actividad_id: int,
+    request: Request,
+    sesion: SesionDep,
+):
+    nino = _nino_de_pagina(request, sesion)
+    if isinstance(nino, RedirectResponse):
+        return nino
+
+    actividad = juego.obtener_actividad_para_jugar(sesion, actividad_id)
+    if actividad is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    return plantillas.TemplateResponse(
+        request,
+        "jugar.html",
+        {"nino": nino, "actividad": actividad},
+    )
+
+
+@router.post("/salir")
+def salir(request: Request):
+    request.session.clear()
+    return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/sw.js")
