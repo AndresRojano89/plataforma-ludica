@@ -103,7 +103,7 @@ def pagina_reporte(
         request,
         "reporte.html",
         {
-            "filas": reporte.obtener_reporte(sesion, alias),
+            "filas": reporte.reporte_para_pagina(sesion, alias),
             "alias": alias or "",
         },
     )

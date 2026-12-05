@@ -249,3 +249,41 @@ README.md tiene las ocho secciones, no contiene contraseñas ni claves reales, y
 ```
 
 **Resultado:** el agente necesitó 1 intento. El índice tenía las ocho secciones en el orden pedido, pero resumía Limitaciones conocidas en una sola línea; al aprobarlo se le indicó incluir todos los puntos de la restricción: el borrado del disco al desplegar y al reactivar el servicio, la pérdida de los intentos y la nueva creación del contenido inicial y del docente. El README no contiene contraseñas ni claves reales, y las 74 pruebas y Ruff siguieron en verde. Lección: un índice demasiado resumido puede ocultar requisitos; se comprueba contra la lista completa de la restricción antes de aprobarlo.
+
+## Corrección de H6: estrellas en el reporte del docente
+
+**Objetivo:** cumplir el primer criterio de la historia H6 antes del recorrido de aceptación: en /docente/reporte, el docente ve las mejores estrellas de cada actividad, el total de estrellas y las actividades más repetidas de cada niño.
+
+**Herramienta y modelo:** Copilot con el modelo Copilot Fusion.
+
+**Prompt:**
+
+```
+## Rol
+Actúa como desarrollador web con experiencia en FastAPI, SQLModel y Jinja2.
+
+## Objetivo
+Cumplir el primer criterio de la historia H6 de specs/spec.md: en la página /docente/reporte, el docente ve para cada niño las mejores estrellas de cada actividad, el total de estrellas y las actividades más repetidas.
+
+## Contexto
+Lee AGENTS.md, specs/spec.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/servicios/mecanica.py, app/servicios/reporte.py, app/rutas/docente.py, app/templates/reporte.html y tests/aceptacion/conftest.py.
+
+## Restricciones
+- GET /api/reporte no cambia: las columnas nuevas se agregan solo en la página.
+- Las estrellas se obtienen de progreso(sesion, nino_id) o de estrellas_por_actividad(sesion, nino_id) de app/servicios/mecanica.py, sin repetir la regla.
+- La página muestra un resumen legible para el docente, no el JSON de progreso: el total con el símbolo ★, las mejores estrellas de cada actividad con su título, y la actividad o actividades con más intentos del niño, o un guion si no tiene intentos.
+- El cálculo de las actividades más repetidas va en app/servicios/reporte.py.
+- Escribe primero la prueba en tests/test_reporte_mecanica.py: con un niño que tiene dos intentos en una actividad, la página del reporte muestra su total de estrellas y el título de esa actividad como la más repetida. La prueba define sus propias fixtures con una base de datos en memoria, con el mismo método de tests/aceptacion/conftest.py, sin mover ni modificar ese archivo.
+- No modifiques las pruebas existentes, STATE.md ni requirements.txt, y no agregues dependencias.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Si Colibrí jugó Animales dos veces, con 4 y 5 aciertos de 5, y Colores y números una vez, con 3 de 5, su fila muestra Total: 4 ★, Animales ★★★ y Colores y números ★, y Animales como la actividad más repetida.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+
+**Resultado:** el agente necesitó 2 mensajes. Se le pidió crear primero tests/test_reporte_mecanica.py y comprobar que fallaba antes de implementar. La primera implementación consultaba la base de datos y armaba las filas dentro de la ruta de app/rutas/docente.py; se le pidió mover ese armado a reporte_para_pagina en app/servicios/reporte.py. Al final pasaron las 75 pruebas y Ruff no reportó errores. Lección: aunque las pruebas pasen, se revisa que las rutas solo llamen al servicio.
