@@ -105,4 +105,5 @@ class IntentoRespuesta(BaseModel):
     aciertos: int
     total: int
     porcentaje: float
+    estrellas: int
     fecha: datetime

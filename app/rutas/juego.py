@@ -13,7 +13,7 @@ from app.esquemas import (
 )
 from app.modelos import Nino
 from app.rutas.dependencias import SesionDep, nino_actual
-from app.servicios import juego
+from app.servicios import juego, mecanica
 
 router = APIRouter(tags=["Juego"])
 NinoActualDep = Annotated[Nino, Depends(nino_actual)]
@@ -65,4 +65,11 @@ def guardar_intento(
     intento = juego.registrar_intento(sesion, nino, datos)
     if intento is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    mecanica.al_registrar_intento(sesion, nino.id)
+    intento["estrellas"] = mecanica.estrellas_por_intento(datos.aciertos, datos.total)
     return intento
+
+
+@router.get("/api/progreso")
+def obtener_progreso(sesion: SesionDep, nino: NinoActualDep):
+    return mecanica.progreso(sesion, nino.id)

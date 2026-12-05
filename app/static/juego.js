@@ -8,6 +8,8 @@ if (contenedorJuego) {
   const opciones = document.getElementById("opciones-pregunta");
   const retroalimentacion = document.getElementById("retroalimentacion");
   const resultadoFinal = document.getElementById("resultado-final");
+  const resumenFinal = document.getElementById("resumen-final");
+  const estrellasGanadas = document.getElementById("estrellas-ganadas");
   const errorJuego = document.getElementById("error-juego");
   let preguntas = [];
   let indicePregunta = 0;
@@ -56,8 +58,11 @@ if (contenedorJuego) {
 
       const intento = await respuesta.json();
       resultadoFinal.hidden = false;
-      resultadoFinal.textContent =
+      resumenFinal.textContent =
         `¡Terminaste! Acertaste ${intento.aciertos} de ${intento.total}.`;
+      const nombreEstrella = intento.estrellas === 1 ? "estrella" : "estrellas";
+      estrellasGanadas.textContent =
+        `Ganaste ${intento.estrellas} ${nombreEstrella}: ${"★".repeat(intento.estrellas)}`;
     } catch (error) {
       console.error(error);
       mostrarError("No se pudo guardar tu intento. Inténtalo de nuevo.");
