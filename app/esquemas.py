@@ -72,6 +72,15 @@ class DocenteRespuesta(BaseModel):
     usuario: str
 
 
+class FilaReporte(BaseModel):
+    nino_id: int
+    alias: str
+    avatar: str
+    intentos: int
+    actividades_completadas: int
+    tiempo_juego_segundos: int
+
+
 class PreguntaJuegoRespuesta(BaseModel):
     id: int
     enunciado: str
