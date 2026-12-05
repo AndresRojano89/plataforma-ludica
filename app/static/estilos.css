@@ -86,3 +86,25 @@ h1 {
 
 .ayuda { font-size: 0.95rem; }
 .pie { margin-top: 32px; font-size: 0.85rem; color: #6b5f80; }
+
+.avatar-nino {
+  display: block;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.lista-actividades { display: grid; gap: 12px; }
+.actividad-enlace { display: grid; gap: 4px; }
+.actividad-enlace small { font-weight: 400; }
+.salir-formulario { margin-top: 24px; }
+.panel-pregunta { margin-top: 24px; text-align: left; }
+.progreso-preguntas { margin-top: 0; color: #6b5f80; }
+.panel-pregunta h2 { font-size: 1.25rem; }
+.opciones-pregunta { display: grid; gap: 10px; }
+.boton-opcion { text-align: left; }
+.boton:disabled { cursor: wait; opacity: 0.65; }
+.retroalimentacion { min-height: 1.5em; margin-bottom: 0; font-weight: 700; }
+.resultado-final { padding-top: 12px; font-size: 1.2rem; font-weight: 700; }
+.error-juego { color: #a32020; font-weight: 700; }
+.volver-enlace { margin-top: 20px; }
