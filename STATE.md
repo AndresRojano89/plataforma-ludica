@@ -4,13 +4,15 @@ Estado del proyecto. Léalo al iniciar cada sesión de trabajo y actualícelo al
 
 ## Estado actual
 
-Taller 8 terminado en la rama taller-8/actividades:
+MVP completo, versión 1.0.0 (taller 9). Las seis historias de specs/spec.md están implementadas e integradas en main mediante un pull request por actividad:
 
-- Especificación del MVP en specs/spec.md, con las seis historias y sus criterios Dado/Cuando/Entonces, y respuestas del cliente de la mecánica Estrellas en specs/respuestas-cliente.md.
-- Modelo de datos con las tablas Clase, Nino, Actividad, Pregunta e Intento en app/modelos/__init__.py, conexión en app/db.py y diagrama entidad-relación en specs/plan.md.
-- API de actividades (crear, listar, consultar, actualizar y eliminar) en /api/actividades, con las 12 pruebas de aceptación en verde.
-- Carga inicial idempotente del curso de Inglés en app/datos_iniciales.py: 1 clase, 3 niños y 3 actividades de 5 preguntas, revisadas pregunta por pregunta.
-- 21 pruebas en verde y Ruff sin errores.
+- Entrada del niño con código de clase, alias y avatar, y sesión con cookie firmada (SessionMiddleware y SECRET_KEY).
+- Pantalla de juego en /juego y /juego/{id}: la revisión de cada respuesta la hace el servidor y cada intento se registra con la fecha de Colombia.
+- Mecánica Estrellas en app/servicios/mecanica.py, con GET /api/progreso y las estrellas visibles en el juego.
+- Acceso del docente con usuario y contraseña guardada como hash PBKDF2-SHA256; solo el docente crea, modifica o elimina actividades.
+- Reporte de progreso en /api/reporte y /docente/reporte, con intentos, actividades completadas, tiempo de juego y filtro por alias.
+- README.md con las ocho secciones de la versión 1.0.
+- 74 pruebas en verde y Ruff sin errores.
 
 ## Decisiones
 
@@ -23,7 +25,13 @@ Taller 8 terminado en la rama taller-8/actividades:
 | 2026-12-04 | Separar esquemas (app/esquemas.py), servicio y rutas | Las rutas quedan sin lógica de negocio y cada parte se prueba y cambia por separado |
 | 2026-12-04 | Carga inicial idempotente, solo si no hay ninguna clase | Render borra la base de datos en cada despliegue y reiniciar no debe duplicar el contenido |
 | 2026-12-04 | Variar la posición de la respuesta correcta y escribir los enunciados como «¿Cómo se dice … en inglés?» | Evita que el niño acierte eligiendo siempre la primera opción y deja clara la pregunta |
+| 2026-12-04 | Manejar la sesión con SessionMiddleware y SECRET_KEY leída de una variable de entorno | La cookie firmada impide que el niño modifique la sesión para obtener otros permisos |
+| 2026-12-04 | Revisar cada respuesta en el servidor y no enviar la respuesta correcta en /jugar | El navegador está en manos del usuario y puede leer o modificar lo que recibe |
+| 2026-12-04 | Guardar la fecha del intento en hora de Colombia con Column(DateTime) | Render usa UTC y SQLModel rechaza fechas sin zona horaria en otras columnas |
+| 2026-12-04 | Aislar la regla de Estrellas en app/servicios/mecanica.py con la constante UMBRAL_DOS_ESTRELLAS | La regla se prueba y se modifica sin afectar el juego, la API ni el reporte |
+| 2026-12-04 | Guardar la contraseña del docente como hash PBKDF2-SHA256 con sal aleatoria y leerla de DOCENTE_CONTRASENA | Si la base de datos se filtra no se exponen contraseñas, y los secretos quedan fuera del código |
+| 2026-12-04 | Calcular los minutos del reporte en la plantilla y conservar los segundos en la API | La API entrega el dato exacto y la página lo presenta de forma legible para el docente |
 
 ## Siguiente paso
 
-Taller 9: entrada del niño con código de clase, alias y avatar; pantalla de juego; y regla de la mecánica Estrellas (3 estrellas con 100 %, 2 de 70 % a 99 % y 1 con menos de 70 %, conservando el mejor resultado).
+Recorrido de aceptación en Render y etiqueta v1.0. Después, actividades extra del taller 9: mostrar las estrellas de cada niño en el reporte del docente (extra 1) y exportar el reporte a CSV (extra 2).

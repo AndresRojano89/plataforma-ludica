@@ -215,3 +215,37 @@ python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/te
 ```
 
 **Resultado:** el agente necesitó 1 intento. Como en las actividades anteriores el agente proponía modificar STATE.md, se agregó al prompt la restricción de no modificarlo, y el plan salió correcto a la primera. Pasaron las 74 pruebas, incluidas las 5 de test_reporte.py, y Ruff no reportó errores. Lección: cuando el agente repite un error en varias conversaciones, la restricción se escribe en el prompt desde el inicio.
+
+## Versión 1.0
+
+**Objetivo:** reescribir README.md para la versión 1.0 con las ocho secciones: Descripción, Funcionalidades, Requisitos, Ejecución local, Pruebas, Despliegue, Dirección pública y Limitaciones conocidas.
+
+**Herramienta y modelo:** Copilot con el modelo Copilot Fusion.
+
+**Prompt:**
+
+```
+## Rol
+Actúa como redactor técnico con experiencia en la documentación de proyectos de software.
+
+## Objetivo
+Reescribir README.md para la versión 1.0 de la plataforma lúdica, de modo que otra persona pueda entender el producto, ejecutarlo en su equipo y publicarlo.
+
+## Contexto
+Lee AGENTS.md, STATE.md, specs/spec.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/proyecto.py, requirements.txt, .env.example, render.yaml y .github/workflows.
+
+## Restricciones
+- El README tiene estas secciones, en este orden: Descripción, con el curso, la mecánica y a quién sirve; Funcionalidades, con una línea por historia de specs/spec.md; Requisitos; Ejecución local, con la creación del entorno virtual, la instalación de dependencias, la definición de SECRET_KEY y DOCENTE_CONTRASENA en PowerShell y el inicio del servidor; Pruebas, con pytest y Ruff; Despliegue, con Render, la variable DOCENTE_CONTRASENA y el CI; Dirección pública, tomada de URL_PUBLICA en app/proyecto.py; Limitaciones conocidas.
+- En Limitaciones conocidas se explica que en Render la base de datos es SQLite en un disco temporal; que en el plan gratuito ese disco se borra con cada despliegue y al reactivar el servicio después de una suspensión por inactividad; que con él se pierden los intentos, y que el contenido inicial y el docente se crean de nuevo al iniciar. También se explica que GET /api/actividades es público y muestra las respuestas correctas, y que los aciertos de cada intento los envía el navegador.
+- Cada comando va en un bloque de código y se puede copiar tal como está. Donde se necesite una contraseña o una clave, se escribe un valor de ejemplo entre corchetes, por ejemplo [contraseña del docente].
+- Lenguaje académico, neutro e impersonal, sin expresiones coloquiales.
+- Solo modifica README.md.
+
+## Formato de salida
+Antes de escribir, muestra el índice de secciones con una línea sobre el contenido de cada una y espera mi aprobación.
+
+## Criterio de éxito
+README.md tiene las ocho secciones, no contiene contraseñas ni claves reales, y python -m pytest -v y ruff check . siguen sin errores.
+```
+
+**Resultado:** el agente necesitó 1 intento. El índice tenía las ocho secciones en el orden pedido, pero resumía Limitaciones conocidas en una sola línea; al aprobarlo se le indicó incluir todos los puntos de la restricción: el borrado del disco al desplegar y al reactivar el servicio, la pérdida de los intentos y la nueva creación del contenido inicial y del docente. El README no contiene contraseñas ni claves reales, y las 74 pruebas y Ruff siguieron en verde. Lección: un índice demasiado resumido puede ocultar requisitos; se comprueba contra la lista completa de la restricción antes de aprobarlo.
