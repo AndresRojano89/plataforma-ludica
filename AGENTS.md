@@ -84,3 +84,7 @@ Se ejecuta en cada push a main y pull request:
 - Taller 8: el agente quiso poner los esquemas de Pydantic dentro del archivo de rutas. Regla: los esquemas van en app/esquemas.py; las rutas solo reciben la petición, llaman al servicio y devuelven la respuesta.
 - Taller 8: el agente propuso preguntas con la respuesta correcta casi siempre en la primera opción. Regla: en el contenido para niños, la posición de la respuesta correcta varía entre preguntas.
 - Las dependencias de FastAPI se declaran con Annotated[Session, Depends(obtener_sesion)], porque Ruff rechaza Depends como valor por defecto (B008).
+- Taller 9: el agente propuso actualizar STATE.md en casi todas las actividades aunque el prompt no lo pedía. Regla: el agente solo modifica los archivos que pide la actividad; STATE.md lo actualiza el desarrollador al cerrar el trabajo.
+- Taller 9: el agente presentó un plan con nombres de archivo sin la ruta completa. Regla: todo plan indica la ruta completa de cada archivo, porque nombres como juego.py existen en varias carpetas.
+- Taller 9: el agente escribió el umbral de 70 % dentro de la fórmula de las estrellas. Regla: los valores de las reglas del cliente se declaran una sola vez en una constante con nombre, por ejemplo UMBRAL_DOS_ESTRELLAS = 70.
+- Taller 9: los campos datetime se declaran con sa_column=Column(DateTime) y se guardan en hora de Colombia, porque SQLModel rechaza fechas sin zona horaria en otras columnas.
