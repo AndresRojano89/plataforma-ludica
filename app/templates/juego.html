@@ -14,6 +14,9 @@
     >
     <h1>¡Hola, {{ nino.alias }}!</h1>
     <p class="subtitulo">Elige una actividad para jugar.</p>
+    <p class="subtitulo">
+      Tus estrellas: <strong>{{ progreso.total }} ★</strong>
+    </p>
   </header>
 
   <section class="lista-actividades" aria-label="Actividades">
@@ -23,6 +26,10 @@
       {% if actividad.descripcion %}
       <small>{{ actividad.descripcion }}</small>
       {% endif %}
+      {% set estrellas = progreso.estrellas.get(actividad.id|string, 0) %}
+      <small aria-label="{{ estrellas }} estrellas">
+        {% if estrellas %}{{ "★" * estrellas }}{% else %}Sin estrellas aún{% endif %}
+      </small>
     </a>
     {% else %}
     <p class="tarjeta">Todavía no hay actividades disponibles.</p>

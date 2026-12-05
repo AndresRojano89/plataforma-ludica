@@ -12,7 +12,7 @@ from app import proyecto
 from app.esquemas import AVATARES_NINO, AvatarNino
 from app.modelos import Nino
 from app.rutas.dependencias import SesionDep
-from app.servicios import juego, ninos
+from app.servicios import juego, mecanica, ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
 plantillas = Jinja2Templates(directory=CARPETA_APP / "templates")
@@ -100,7 +100,11 @@ def pagina_juego(request: Request, sesion: SesionDep):
     return plantillas.TemplateResponse(
         request,
         "juego.html",
-        {"nino": nino, "actividades": juego.listar_actividades(sesion)},
+        {
+            "nino": nino,
+            "actividades": juego.listar_actividades(sesion),
+            "progreso": mecanica.progreso(sesion, nino.id),
+        },
     )
 
 
